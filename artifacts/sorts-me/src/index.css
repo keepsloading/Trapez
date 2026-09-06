@@ -240,38 +240,32 @@
     position: relative;
     z-index: 1;
   }
-  .wireframe-scroll {
-    scrollbar-gutter: stable;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
-  }
-  .wireframe-scroll::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
-  }
-  .wireframe-scroll::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .wireframe-scroll::-webkit-scrollbar-thumb {
-    border: 0;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.24);
-    background-clip: padding-box;
-  }
+  .wireframe-scroll,
   .slim-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
+    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
   }
+  .wireframe-scroll::-webkit-scrollbar,
   .slim-scrollbar::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+    width: 6px;
+    height: 6px;
   }
+  .wireframe-scroll::-webkit-scrollbar-track,
   .slim-scrollbar::-webkit-scrollbar-track {
     background: transparent;
+    margin: 6px 0;
   }
+  .wireframe-scroll::-webkit-scrollbar-thumb,
   .slim-scrollbar::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.24);
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.3);
+    background-clip: padding-box;
+  }
+  .wireframe-scroll::-webkit-scrollbar-thumb:hover,
+  .slim-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.55);
+    background-clip: padding-box;
   }
   .glass {
     background: rgba(255, 255, 255, 0.055);

@@ -264,7 +264,7 @@ export default function History() {
         ))}
       </div>
 
-      <div className="slim-scrollbar mt-6 min-h-0 flex-1 space-y-8 overflow-y-auto pb-6 pr-1">
+      <div className="slim-scrollbar mt-6 min-h-0 flex-1 space-y-8 overflow-y-auto pb-6 pr-1 mr-1">
         {Object.entries(grouped).map(([date, entries], groupIndex) => (
           <section key={date} className={`trapezium-info-frame reveal reveal-delay-${Math.min(groupIndex + 1, 4)} px-10 pb-6 pt-6`} aria-labelledby={`history-${date}`}>
             <div className="mb-3 flex items-center justify-between">

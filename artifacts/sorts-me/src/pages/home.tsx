@@ -208,11 +208,16 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setHidden((value) => !value)}
-                className="pressable mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/58 hover:text-white"
+                className="pressable mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/80 hover:text-white"
                 aria-label={hidden ? 'Show amounts' : 'Hide amounts'}
                 data-testid="button-toggle-balance"
               >
-                {hidden ? <Eye size={13} /> : <EyeOff size={13} />} {hidden ? 'Show' : 'Hide'}
+                {hidden ? (
+                  <Eye size={14} stroke="white" strokeWidth={1.8} fill="none" className="stroke-white" />
+                ) : (
+                  <EyeOff size={14} stroke="white" strokeWidth={1.8} fill="none" className="stroke-white" />
+                )}{' '}
+                <span>{hidden ? 'Show' : 'Hide'}</span>
               </button>
             </div>
           </div>

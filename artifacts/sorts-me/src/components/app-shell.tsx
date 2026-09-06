@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span>{pageTitle}</span>
         </div>
         <div
-          className={`min-h-0 flex-1 px-5 pt-11 sm:px-8 ${
+          className={`min-h-0 flex-1 pl-5 pr-4 pt-11 sm:pl-8 sm:pr-7 mr-1 ${
             isStandalone
               ? 'wireframe-scroll mb-0 flex flex-col overflow-y-auto pb-6'
               : isHistory

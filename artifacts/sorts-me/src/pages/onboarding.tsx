@@ -55,8 +55,8 @@ export default function Onboarding() {
           return;
         }
 
-        if (settings.name) setName(settings.name);
-        if (settings.startingBalance !== undefined && settings.startingBalance > 0) {
+        if (settings.name && settings.name !== 'John') setName(settings.name);
+        if (settings.startingBalance !== undefined && settings.startingBalance > 0 && settings.startingBalance !== 65000) {
           setBalanceInput(String(paiseToNumber(settings.startingBalance)));
         }
         const paramStep = new URLSearchParams(window.location.search).get('step');
@@ -244,16 +244,16 @@ export default function Onboarding() {
         {/* STEP 3: Notification Access */}
         {step === 3 && (
           <div className="space-y-4">
-            <div className="trapezium-action-frame px-8 py-6 text-center space-y-4">
+            <div className="trapezium-action-frame px-8 py-7 text-center space-y-4">
               <div>
-                <div className="mb-1 flex items-center justify-center gap-2">
+                <div className="mb-2 flex items-center justify-center gap-2">
                   <Bell size={15} className="text-white/60" />
                   <span className="text-xs font-semibold text-white/90">
                     Notification Access
                   </span>
                 </div>
                 <p className="mb-4 text-[11px] text-white/45">
-                  Tracks your spending automatically from payment alerts. Works seamlessly even during Do Not Disturb mode.
+                  Tracks your spending automatically from payment alerts.
                 </p>
                 <button
                   type="button"
@@ -281,12 +281,6 @@ export default function Onboarding() {
                   )}
                 </button>
               </div>
-
-              <div className="pt-2 border-t border-white/10">
-                <p className="text-[10px] text-emerald-400 font-medium">
-                  ✓ 100% on-device. Zero financial data ever leaves your device.
-                </p>
-              </div>
             </div>
 
             <div className="pt-2">
@@ -303,11 +297,6 @@ export default function Onboarding() {
               >
                 Get Started
               </button>
-              {!permissionGranted && (
-                <p className="mt-2 text-center text-[10px] text-white/40">
-                  Please tap &quot;Enable Access&quot; above to complete setup
-                </p>
-              )}
             </div>
           </div>
         )}

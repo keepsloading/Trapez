@@ -160,7 +160,7 @@ export default function Edit() {
               value={userName}
               onChange={(e) => setUserName(e.target.value)}
               className="w-full border-b border-white/20 bg-transparent py-1.5 text-sm font-semibold text-white outline-none transition-colors focus:border-white"
-              placeholder="John"
+              placeholder=""
               data-testid="input-edit-username"
               autoComplete="name"
             />
