@@ -120,7 +120,7 @@ class AndroidSortsMeBridge(private val activity: Activity) {
     @JavascriptInterface
     fun getTransactions(jsonOptions: String): String {
         val options = if (jsonOptions.isNotBlank()) JSONObject(jsonOptions) else JSONObject()
-        val query = options.optString("query", null)
+        val query = if (options.has("query") && !options.isNull("query")) options.getString("query") else null
 
         val categories = mutableListOf<String>()
         val catArray = options.optJSONArray("categories")

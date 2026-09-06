@@ -1,4 +1,4 @@
-import type { RawNotification, TransactionCandidate, TransactionType } from '../types';
+import type { RawNotification, TransactionCandidate, TransactionType, Currency } from '../types';
 import { resolveCategory } from '../categorizer';
 import {
   type NotificationParser,

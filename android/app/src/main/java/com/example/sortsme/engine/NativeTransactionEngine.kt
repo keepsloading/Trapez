@@ -58,7 +58,7 @@ object NativeTransactionEngine {
 
         val rawId = "raw_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}"
 
-        val defaultCurrency = db.getSettings()?.optString("currency", "INR") ?: "INR"
+        val defaultCurrency = db.getSettings().optString("currency", "INR")
 
         // 2. Parse candidate
         val candidate = parseCandidate(packageName, combined, postedTime, defaultCurrency)
@@ -79,8 +79,9 @@ object NativeTransactionEngine {
         }
 
         // 3. Deduplication Check (UPI Reference ID within 24h or fuzzy 15-min window)
+        val refId = if (candidate.has("referenceId") && !candidate.isNull("referenceId")) candidate.getString("referenceId") else null
         val existingDuplicate = db.findDuplicateTransaction(
-            referenceId = candidate.optString("referenceId", null),
+            referenceId = refId,
             amount = candidate.getLong("amount"),
             direction = candidate.getString("direction"),
             timestamp = candidate.getLong("timestamp")
@@ -139,8 +140,8 @@ object NativeTransactionEngine {
             put("category", category)
             put("transactionTimestamp", candidate.getLong("timestamp"))
             put("detectionTimestamp", System.currentTimeMillis())
-            put("referenceId", candidate.optString("referenceId", null))
-            put("accountHint", candidate.optString("accountHint", null))
+            put("referenceId", if (candidate.has("referenceId") && !candidate.isNull("referenceId")) candidate.getString("referenceId") else JSONObject.NULL)
+            put("accountHint", if (candidate.has("accountHint") && !candidate.isNull("accountHint")) candidate.getString("accountHint") else JSONObject.NULL)
             put("confidence", candidate.optString("confidence", "high"))
             put("status", "confirmed")
             put("rawNotificationId", rawId)
