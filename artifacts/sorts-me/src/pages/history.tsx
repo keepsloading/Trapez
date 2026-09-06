@@ -1,9 +1,9 @@
-import { Check, ChevronDown, Download, FileSpreadsheet, FileText, Search } from 'lucide-react';
+import { Check, Pencil, Search, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { bridge } from '@/engine/bridge';
 import { getCurrencySymbol } from '@/engine/currency';
 import { formatPaise, paiseToNumber, type Transaction } from '@/engine/types';
-import { generateCsv, generateExcelXml, downloadFile, type ExportItem } from '@/lib/export-utils';
+import { generateExcelXml, downloadFile, type ExportItem } from '@/lib/export-utils';
 
 type FilterOption = 'all' | 'expenses' | 'income' | 'repaid' | 'recurring' | 'this-month' | 'last-month' | 'card' | 'upi';
 
@@ -34,11 +34,15 @@ function getTxCurrencySymbol(curr?: string): string {
 export default function History() {
   const [filters, setFilters] = useState<FilterOption[]>(['all']);
   const [query, setQuery] = useState('');
-  const [showExportMenu, setShowExportMenu] = useState(false);
-  const [exportedFormat, setExportedFormat] = useState<string | null>(null);
+  const [exported, setExported] = useState(false);
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [currencySymbol, setCurrencySymbol] = useState('₹');
+
+  // Category editing state
+  const [editingEntry, setEditingEntry] = useState<Transaction | null>(null);
+  const [newCategory, setNewCategory] = useState('');
+  const [applyToMerchant, setApplyToMerchant] = useState(true);
 
   const loadData = useCallback(async () => {
     try {
@@ -159,7 +163,7 @@ export default function History() {
     return filters.map((f) => f.replace('-', ' ')).join(', ');
   }, [filters]);
 
-  const handleExport = (format: 'csv' | 'xlsx') => {
+  const handleExportXlsx = () => {
     const exportItems: ExportItem[] = filtered.map((tx) => ({
       id: tx.id,
       date: toLocalDateStr(new Date(tx.transactionTimestamp)),
@@ -170,7 +174,7 @@ export default function History() {
       amount: paiseToNumber(tx.amount),
       currency: tx.currency,
       currencySymbol: getCurrencySymbol(tx.currency),
-      tags: [tx.type, tx.accountHint].filter(Boolean) as string[],
+      tags: [tx.paymentMethod ? tx.paymentMethod.toUpperCase() : '', tx.type, tx.accountHint].filter(Boolean) as string[],
     }));
 
     const summary = {
@@ -180,84 +184,45 @@ export default function History() {
       filterLabel,
     };
 
-    if (format === 'csv') {
-      const csvData = generateCsv(exportItems, summary, currencySymbol);
-      downloadFile(csvData, 'sorts-me-history.csv', 'text/csv;charset=utf-8;');
-    } else {
-      const excelData = generateExcelXml(exportItems, summary, currencySymbol);
-      downloadFile(excelData, 'sorts-me-history.xls', 'application/vnd.ms-excel');
-    }
+    const excelData = generateExcelXml(exportItems, summary, currencySymbol);
+    downloadFile(excelData, 'sorts-me-history.xls', 'application/vnd.ms-excel');
 
-    setExportedFormat(format);
-    setShowExportMenu(false);
-    window.setTimeout(() => setExportedFormat(null), 2500);
+    setExported(true);
+    window.setTimeout(() => setExported(false), 2500);
+  };
+
+  const handleSaveCategory = async () => {
+    if (!editingEntry || !newCategory.trim()) return;
+    const cleanCat = newCategory.trim();
+    await bridge.recategorizeTransaction(editingEntry.id, cleanCat, applyToMerchant);
+    setEditingEntry(null);
+    await loadData();
+    window.dispatchEvent(new Event('sorts-me-update'));
   };
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="mt-1 flex shrink-0 items-center justify-between">
-        <div className="relative">
+        <div>
           <button
             type="button"
-            onClick={() => setShowExportMenu((open) => !open)}
+            onClick={handleExportXlsx}
             className="pressable trapezium-action inline-flex shrink-0 items-center gap-1.5 border border-white/14 px-3.5 py-2 text-xs font-semibold text-white/70 hover:text-white"
             data-testid="button-export"
-            aria-expanded={showExportMenu}
+            aria-label="Share XLSX report"
           >
-            {exportedFormat ? (
+            {exported ? (
               <>
                 <Check size={14} className="text-white" />
-                <span>Saved {exportedFormat.toUpperCase()}</span>
+                <span>Shared XLSX</span>
               </>
             ) : (
               <>
-                <Download size={14} />
-                <span>Export</span>
-                <ChevronDown size={11} className={`transition-transform duration-200 ${showExportMenu ? 'rotate-180' : ''}`} />
+                <Share2 size={14} />
+                <span>Share XLSX</span>
               </>
             )}
           </button>
-
-          {showExportMenu && (
-            <>
-              <div
-                className="fixed inset-0 z-40"
-                onClick={() => setShowExportMenu(false)}
-                aria-hidden="true"
-              />
-              <div
-                className="trapezium-action-frame absolute left-0 top-full z-50 mt-2 w-52 bg-[#00011B] p-2 shadow-2xl border border-white/20"
-                role="menu"
-              >
-                <button
-                  type="button"
-                  onClick={() => handleExport('csv')}
-                  className="pressable flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white"
-                  data-testid="button-export-csv"
-                  role="menuitem"
-                >
-                  <FileText size={15} className="shrink-0 text-white/60" />
-                  <div>
-                    <p className="font-semibold text-white">CSV Spreadsheet</p>
-                    <p className="text-[10px] text-white/45">Clean UTF-8, summary &amp; data</p>
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleExport('xlsx')}
-                  className="pressable mt-1 flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white"
-                  data-testid="button-export-excel"
-                  role="menuitem"
-                >
-                  <FileSpreadsheet size={15} className="shrink-0 text-white/60" />
-                  <div>
-                    <p className="font-semibold text-white">Excel Workbook (.xls)</p>
-                    <p className="text-[10px] text-white/45">Styled tables, KPIs &amp; colors</p>
-                  </div>
-                </button>
-              </div>
-            </>
-          )}
         </div>
         <label className="search-expand trapezium-action ml-4 flex h-9 min-w-0 flex-1 items-center gap-2.5 pl-6 pr-4 text-white/70">
           <Search size={15} className="shrink-0" aria-hidden="true" />
@@ -312,7 +277,27 @@ export default function History() {
                 <div key={entry.id} className="flex items-center gap-3 py-3.5" data-testid={`row-history-${entry.id}`}>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{entry.merchant}</p>
-                    <p className="truncate text-[11px] text-white/45">{entry.category}</p>
+                    <p className="truncate text-[11px] text-white/45 flex items-center gap-1.5">
+                      <span>{entry.category}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingEntry(entry);
+                          setNewCategory(entry.category);
+                          setApplyToMerchant(true);
+                        }}
+                        className="pressable inline-flex items-center p-0.5 text-white/40 hover:text-white transition-colors"
+                        aria-label={`Edit category for ${entry.merchant}`}
+                        data-testid={`button-edit-category-${entry.id}`}
+                      >
+                        <Pencil size={10} />
+                      </button>
+                      {entry.paymentMethod && entry.paymentMethod !== 'other' ? (
+                        <span className="ml-1 inline-block border border-white/14 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white/70">
+                          {entry.paymentMethod}
+                        </span>
+                      ) : null}
+                    </p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-sm font-semibold">
@@ -333,6 +318,78 @@ export default function History() {
           </div>
         )}
       </div>
+
+      {/* Category Editor Modal */}
+      {editingEntry && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="trapezium-action-frame w-full max-w-[340px] bg-[#00011B] p-6 space-y-4 border border-white/25 shadow-2xl">
+            <div className="text-center space-y-1">
+              <h3 className="text-sm font-semibold tracking-wide text-white">Edit Category</h3>
+              <p className="text-xs text-white/60 truncate">{editingEntry.merchant}</p>
+            </div>
+            <div>
+              <label className="text-[11px] font-semibold text-white/70">Category Name</label>
+              <input
+                type="text"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                placeholder="e.g. General, Groceries, Dining"
+                className="w-full mt-1.5 border-b border-white/25 bg-transparent py-1 text-xs font-semibold text-white outline-none focus:border-white"
+                autoFocus
+                data-testid="input-edit-category-name"
+              />
+            </div>
+            {/* Quick select presets */}
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {['General', 'Groceries', 'Dining', 'Shopping', 'Bills', 'Transport', 'Entertainment', 'Healthcare', 'Salary', 'Transfer'].map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setNewCategory(cat)}
+                  className={`pressable trapezium-action px-2.5 py-1 text-[10px] font-medium ${
+                    newCategory.toLowerCase() === cat.toLowerCase()
+                      ? 'bg-white text-[#00011B]'
+                      : 'border border-white/14 text-white/65 hover:text-white'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <label className="flex items-center gap-2 pt-2 cursor-pointer text-left">
+              <input
+                type="checkbox"
+                checked={applyToMerchant}
+                onChange={(e) => setApplyToMerchant(e.target.checked)}
+                className="rounded border-white/30 bg-transparent text-white focus:ring-0"
+              />
+              <span className="text-[11px] text-white/70">Apply to all from this merchant</span>
+            </label>
+            <div className="space-y-2 pt-2">
+              <button
+                type="button"
+                onClick={handleSaveCategory}
+                disabled={!newCategory.trim()}
+                className="pressable trapezium-action w-full py-2.5 text-xs font-semibold bg-white text-[#00011B] hover:bg-white/90 disabled:opacity-40"
+                data-testid="button-save-category"
+              >
+                Save Category
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingEntry(null)}
+                className="pressable trapezium-action w-full py-2 text-xs font-semibold border border-white/14 text-white/50 hover:text-white"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

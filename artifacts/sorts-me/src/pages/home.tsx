@@ -92,8 +92,8 @@ export default function Home() {
   );
 
   const spent = useMemo(() => {
-    if (dayIndex === 0 && spentOverride !== undefined && spentOverride > 0) {
-      return Math.max(spentOverride, selectedDayExpensePaise);
+    if (dayIndex === 0 && spentOverride !== undefined) {
+      return spentOverride;
     }
     return selectedDayExpensePaise;
   }, [dayIndex, spentOverride, selectedDayExpensePaise]);
@@ -119,8 +119,8 @@ export default function Home() {
   }, [currentCurrency, totalBalancePaise, transactionDates, transactions]);
 
   const dayTotal = dailyTotals[selectedDate] ?? totalBalancePaise;
-  const remaining = Math.max(dayTotal - spent, 0);
-  const progress = dayTotal > 0 ? Math.min(Math.max(remaining / dayTotal, 0), 1) : 0;
+  const remaining = Math.max(budgetPaise - spent, 0);
+  const progress = budgetPaise > 0 ? Math.min(Math.max(remaining / budgetPaise, 0), 1) : 0;
   const remainingLength = progress * 100;
   const dayLabel = dayIndex === 0 ? 'Today' : dayIndex === 1 ? 'Yesterday' : formatDay(selectedDate);
   const budgetExceeded = spent > budgetPaise;
