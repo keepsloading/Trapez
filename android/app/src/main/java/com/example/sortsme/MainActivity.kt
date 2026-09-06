@@ -184,6 +184,18 @@ class MainActivity : ComponentActivity() {
         } else {
             registerReceiver(transactionReceiver, filter)
         }
+
+        // Request notification permission for Android 13+ (budget alerts)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        com.example.sortsme.engine.BudgetAlertHelper.checkAndTriggerBudgetAlert(this)
     }
 
     private fun getMimeType(path: String): String {

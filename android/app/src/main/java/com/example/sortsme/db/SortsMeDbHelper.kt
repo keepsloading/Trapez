@@ -106,9 +106,9 @@ class SortsMeDbHelper private constructor(context: Context) :
 
         // Seed default settings if empty
         val defaultSettings = JSONObject().apply {
-            put("name", "John")
-            put("startingBalance", 65000L) // 65000 paise = ₹650.00
-            put("dailyBudget", 8000L)      // 8000 paise = ₹80.00
+            put("name", "")
+            put("startingBalance", 0L)
+            put("dailyBudget", 0L)
             put("onboardingCompleted", false)
             put("onboardingStep", 1)
             put("currency", "INR")
@@ -131,6 +131,24 @@ class SortsMeDbHelper private constructor(context: Context) :
             db.execSQL("ALTER TABLE transactions ADD COLUMN payment_method TEXT DEFAULT 'other'")
         } catch (e: Exception) {
             // Column already exists
+        }
+        try {
+            db.rawQuery("SELECT value FROM settings WHERE key = 'user_settings' LIMIT 1", null).use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val s = JSONObject(cursor.getString(0))
+                    if (!s.optBoolean("onboardingCompleted", false) && s.optString("name") == "John") {
+                        s.put("name", "")
+                        s.put("startingBalance", 0L)
+                        val updateCv = ContentValues().apply {
+                            put("key", "user_settings")
+                            put("value", s.toString())
+                        }
+                        db.insertWithOnConflict("settings", null, updateCv, SQLiteDatabase.CONFLICT_REPLACE)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            // Ignore
         }
     }
 
@@ -335,6 +353,24 @@ class SortsMeDbHelper private constructor(context: Context) :
             }
         }
         return array
+    }
+
+    @Synchronized
+    fun getTodaySpentPaise(): Long {
+        val cal = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 0)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        val startOfDay = cal.timeInMillis
+        val sql = "SELECT SUM(amount) FROM transactions WHERE direction = 'debit' AND type = 'expense' AND transaction_timestamp >= ?"
+        readableDatabase.rawQuery(sql, arrayOf(startOfDay.toString())).use { cursor ->
+            if (cursor.moveToFirst() && !cursor.isNull(0)) {
+                return cursor.getLong(0)
+            }
+        }
+        return 0L
     }
 
     // ------------------------------------------------------------------------

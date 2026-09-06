@@ -158,6 +158,11 @@ object NativeTransactionEngine {
 
         db.saveTransaction(txn)
 
+        // Check if daily budget is exceeded and trigger notification
+        if (candidate.getString("direction") == "debit" && candidate.getString("type") == "expense") {
+            BudgetAlertHelper.checkAndTriggerBudgetAlert(context)
+        }
+
         db.insertRawNotification(
             id = rawId,
             packageName = packageName,
