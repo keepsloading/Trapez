@@ -144,6 +144,18 @@
     background: #00011b;
     color: #fff;
   }
+  .wireframe-tab::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.22);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    background: #00011b;
+    transform: translateX(-50%) rotate(45deg);
+  }
   .wireframe-tab svg {
     position: absolute;
     inset: 0;
@@ -183,13 +195,13 @@
   }
   .wireframe-nav-caret {
     position: absolute;
-    bottom: 3px;
+    bottom: 2px;
     left: 50%;
-    width: 9px;
-    height: 6px;
-    border-right: 1px solid rgba(255, 255, 255, 0.62);
+    width: 10px;
+    height: 5px;
+    border-left: 1px solid rgba(255, 255, 255, 0.62);
     border-bottom: 1px solid rgba(255, 255, 255, 0.62);
-    transform: translateX(-50%) rotate(45deg);
+    transform: translateX(-50%) rotate(-45deg);
   }
   .wireframe-scroll {
     scrollbar-gutter: stable;

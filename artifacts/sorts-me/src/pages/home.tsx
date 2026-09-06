@@ -31,13 +31,14 @@ export default function Home() {
         <div className="relative mx-auto flex max-w-[390px] items-center justify-center">
           <div className="relative size-[258px] sm:size-[290px]">
             <svg viewBox="0 0 260 260" className="size-full -rotate-90" aria-hidden="true">
-              <circle cx="130" cy="130" r="118" fill="none" stroke="#5F678D" strokeWidth="4" />
-              <circle cx="130" cy="130" r="112" fill="none" stroke="#A8D9CB" strokeWidth="13" strokeLinecap="round" strokeDasharray={`${remainingLength} ${spentLength}`} strokeDashoffset={-spentLength} className="transition-[stroke-dasharray,stroke-dashoffset] duration-700 ease-out" />
-              <circle cx="130" cy="130" r="112" fill="none" stroke="#FFFFFF" strokeWidth="13" strokeLinecap="round" strokeDasharray={`${spentLength} ${remainingLength}`} className="transition-[stroke-dasharray] duration-700 ease-out" />
+              <circle cx="130" cy="130" r="118" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="3" />
+              <circle cx="130" cy="130" r="112" fill="none" stroke="#FFFFFF" strokeWidth="13" strokeLinecap="round" strokeDasharray={`${remainingLength} ${spentLength}`} strokeDashoffset={-spentLength} className="transition-[stroke-dasharray,stroke-dashoffset] duration-700 ease-out" />
+              <circle cx="130" cy="130" r="112" fill="none" stroke="#FFFFFF" strokeWidth="17" strokeLinecap="round" strokeDasharray={`${spentLength} ${remainingLength}`} className="transition-[stroke-dasharray] duration-700 ease-out" />
+              <circle cx="130" cy="130" r="112" fill="none" stroke="#00011B" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${spentLength} ${remainingLength}`} className="transition-[stroke-dasharray] duration-700 ease-out" />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
               <p id="spending-heading" className="inline-flex items-center gap-1.5 text-xs text-white/60">
-                <span className="size-1.5 rounded-full bg-white" aria-hidden="true" />
+                <span className="size-1.5 rounded-full border border-white/70 bg-[#00011B]" aria-hidden="true" />
                 Spent today
               </p>
               <p className="mt-2 text-3xl font-semibold tracking-[-0.07em]">{formatMoney(spent, hidden)}</p>
@@ -54,14 +55,14 @@ export default function Home() {
         <div className="mx-auto mt-6 grid max-w-[330px] grid-cols-2 border-y border-white/12 py-3 text-xs">
           <div className="border-r border-white/10 pr-4">
             <p className="inline-flex items-center gap-1.5 text-white/52">
-              <span className="size-1.5 rounded-full bg-[#5F678D]" aria-hidden="true" />
+              <span className="size-1.5 rounded-full bg-white/30" aria-hidden="true" />
               Total
             </p>
             <p className="mt-1 font-semibold text-white">{formatMoney(budget, hidden)}</p>
           </div>
           <div className="pl-4">
             <p className="inline-flex items-center gap-1.5 text-white/52">
-              <span className="size-1.5 rounded-full bg-[#A8D9CB]" aria-hidden="true" />
+              <span className="size-1.5 rounded-full bg-white" aria-hidden="true" />
               Remaining
             </p>
             <p className="mt-1 font-semibold text-white">{formatMoney(remaining, hidden)}</p>
