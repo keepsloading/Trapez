@@ -3,7 +3,7 @@ name: Sorts Me wireframe fidelity
 description: The product's visual and structural constraints for future Sorts Me UI work.
 ---
 
-Sorts Me should stay a direct translation of the supplied notebook wireframe: a single fixed framed canvas with a subtle outlined trapezoid title tab, a circular spending view with the spent amount in the center, an inner hexagon outline, remaining shown separately, greeting, and an angled bottom navigation. Keep only Home and History in the product. Do not add dashboard sections or unrelated content to Home. History can include the user-approved Search, Export, and Everything controls while keeping the simple grouped transaction rows.
+Sorts Me should stay a direct translation of the supplied notebook wireframe: a single fixed framed canvas with a subtle outlined trapezoid title tab and a small downward marker on the active tab, plus a circular spending view with total as the primary value and spent-today/remaining shown clearly beneath it. Keep only Home and History in the product. Do not add dashboard sections or unrelated content to Home. History can include the user-approved Search, Export, and Everything controls while keeping the simple grouped transaction rows.
 
 **Why:** The first pass drifted into a generalized personal-finance dashboard and the user explicitly asked for the wireframe structure instead.
 
