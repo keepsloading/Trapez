@@ -20,7 +20,10 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.example.sortsme.bridge.AndroidSortsMeBridge
 
 class MainActivity : ComponentActivity() {
@@ -50,9 +53,26 @@ class MainActivity : ComponentActivity() {
         val bgColor = Color.parseColor("#00011B")
         window.statusBarColor = bgColor
         window.navigationBarColor = bgColor
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
+        }
+
+        val rootLayout = FrameLayout(this).apply {
+            setBackgroundColor(bgColor)
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { view, windowInsets ->
+            val topInset = windowInsets.getInsets(
+                WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
+            ).top
+            val imeBottom = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val navBottom = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            val bottomInset = maxOf(imeBottom, navBottom)
+
+            view.setPadding(0, topInset, 0, bottomInset)
+            windowInsets
         }
 
         webView = WebView(this).apply {
@@ -132,7 +152,15 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        setContentView(webView)
+        rootLayout.addView(
+            webView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        setContentView(rootLayout)
+        ViewCompat.requestApplyInsets(rootLayout)
 
         // Load securely via virtual HTTPS host served directly from local assets
         webView.loadUrl("https://$APP_HOST/index.html")

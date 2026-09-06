@@ -16,6 +16,33 @@ export default function Onboarding() {
   const [currencySymbol, setCurrencySymbol] = useState('₹');
   const [permissionGranted, setPermissionGranted] = useState(false);
 
+  // Auto-detect permissions when returning to app from system settings
+  useEffect(() => {
+    const checkPermissions = async () => {
+      try {
+        const notif = await bridge.isNotificationPermissionGranted();
+        setPermissionGranted(notif);
+      } catch (err) {
+        console.error('Error checking permissions:', err);
+      }
+    };
+
+    checkPermissions();
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        checkPermissions();
+      }
+    };
+
+    window.addEventListener('focus', checkPermissions);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.removeEventListener('focus', checkPermissions);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
   // Load saved progress (resumable onboarding)
   useEffect(() => {
     async function loadProgress() {
@@ -74,13 +101,19 @@ export default function Onboarding() {
     setTimeout(async () => {
       const granted = await bridge.isNotificationPermissionGranted();
       setPermissionGranted(granted);
-    }, 1000);
+    }, 1200);
   };
 
   const handleFinish = async () => {
+    if (!permissionGranted) {
+      await handleRequestPermission();
+      return;
+    }
     await bridge.updateSettings({
       onboardingCompleted: true,
       onboardingStep: 4,
+      notificationPermissionGranted: true,
+      dndPermissionGranted: true,
     });
     window.dispatchEvent(new Event('sorts-me-update'));
     setLocation('/');
@@ -210,27 +243,34 @@ export default function Onboarding() {
 
         {/* STEP 3: Notification Access */}
         {step === 3 && (
-          <div className="space-y-6">
-            <div className="trapezium-action-frame px-8 py-7 text-center space-y-6">
+          <div className="space-y-4">
+            <div className="trapezium-action-frame px-8 py-6 text-center space-y-4">
               <div>
-                <div className="mb-2 flex items-center justify-center gap-2">
+                <div className="mb-1 flex items-center justify-center gap-2">
                   <Bell size={15} className="text-white/60" />
                   <span className="text-xs font-semibold text-white/90">
                     Notification Access
                   </span>
                 </div>
                 <p className="mb-4 text-[11px] text-white/45">
-                  Tracks your spending automatically from payment alerts.
+                  Tracks your spending automatically from payment alerts. Works seamlessly even during Do Not Disturb mode.
                 </p>
                 <button
                   type="button"
-                  onClick={handleRequestPermission}
-                  className="pressable trapezium-action flex w-full items-center justify-center gap-2 border border-white/14 bg-transparent py-2.5 text-xs font-semibold text-white/80 hover:text-white"
+                  onClick={async () => {
+                    if (permissionGranted) return;
+                    await handleRequestPermission();
+                  }}
+                  className={`pressable trapezium-action flex w-full items-center justify-center gap-2 py-2.5 text-xs font-semibold transition-all ${
+                    permissionGranted
+                      ? 'border border-emerald-400/40 bg-emerald-400/10 text-emerald-300'
+                      : 'border border-white/20 bg-transparent text-white/90 hover:border-white hover:text-white'
+                  }`}
                   data-testid="button-request-permission"
                 >
                   {permissionGranted ? (
                     <>
-                      <Check size={14} className="text-white" />
+                      <Check size={14} className="text-emerald-400" />
                       <span>Access Granted</span>
                     </>
                   ) : (
@@ -241,17 +281,33 @@ export default function Onboarding() {
                   )}
                 </button>
               </div>
+
+              <div className="pt-2 border-t border-white/10">
+                <p className="text-[10px] text-emerald-400 font-medium">
+                  ✓ 100% on-device. Zero financial data ever leaves your device.
+                </p>
+              </div>
             </div>
 
             <div className="pt-2">
               <button
                 type="button"
                 onClick={handleFinish}
-                className="pressable trapezium-action w-full py-2.5 text-xs font-semibold bg-white text-[#00011B] hover:bg-white/90"
+                disabled={!permissionGranted}
+                className={`trapezium-action w-full py-2.5 text-xs font-semibold transition-all ${
+                  permissionGranted
+                    ? 'pressable bg-white text-[#00011B] hover:bg-white/90'
+                    : 'border border-white/14 bg-transparent text-white/35 cursor-not-allowed'
+                }`}
                 data-testid="button-onboarding-finish"
               >
                 Get Started
               </button>
+              {!permissionGranted && (
+                <p className="mt-2 text-center text-[10px] text-white/40">
+                  Please tap &quot;Enable Access&quot; above to complete setup
+                </p>
+              )}
             </div>
           </div>
         )}
