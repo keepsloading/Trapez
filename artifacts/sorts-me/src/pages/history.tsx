@@ -36,26 +36,13 @@ export default function History() {
 
   return (
     <div className="pb-4">
-      <header className="border-b border-white/12 pb-5 text-center">
-        <h1 className="text-[22px] font-semibold tracking-[-0.05em]">History</h1>
-      </header>
-
-      <div className="mt-6 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          {(['spent', 'earned'] as SpendingKind[]).map((value) => (
-            <button key={value} type="button" onClick={() => setFilter(filter === value ? 'all' : value)} className={`pressable rounded-lg border px-4 py-2 text-xs font-semibold capitalize ${filter === value ? 'bg-white text-[#00011B]' : 'border-white/20 text-white/70 hover:text-white'}`} data-testid={`tab-filter-${value}`}>
-              {value}
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setShowSearch((value) => !value)} className="pressable grid size-9 place-items-center rounded-lg border border-white/20 text-white/70 hover:text-white" aria-label="Search history" data-testid="button-search-history">
-            <Search size={15} />
-          </button>
-          <button type="button" onClick={handleExport} className="pressable inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-2 text-xs font-semibold text-white/70 hover:text-white" data-testid="button-export">
-            {exported ? <Check size={14} /> : <Download size={14} />} {exported ? 'Saved' : 'Export'}
-          </button>
-        </div>
+      <div className="mt-1 flex items-center justify-between">
+        <button type="button" onClick={handleExport} className="pressable inline-flex items-center gap-1.5 rounded-lg border border-white/14 px-3 py-2 text-xs font-semibold text-white/70 hover:text-white" data-testid="button-export">
+          {exported ? <Check size={14} /> : <Download size={14} />} {exported ? 'Saved' : 'Export'}
+        </button>
+        <button type="button" onClick={() => setShowSearch((value) => !value)} className="pressable grid size-9 place-items-center rounded-lg border border-white/14 text-white/70 hover:text-white" aria-label="Search history" data-testid="button-search-history">
+          <Search size={15} />
+        </button>
       </div>
 
       {showSearch && (

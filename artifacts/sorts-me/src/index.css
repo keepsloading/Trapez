@@ -126,6 +126,52 @@
 }
 
 @layer utilities {
+  .wireframe-page {
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08), inset -1px 0 0 rgba(255, 255, 255, 0.08);
+  }
+  .wireframe-tab {
+    position: relative;
+    display: grid;
+    width: 168px;
+    height: 51px;
+    margin: 0 auto;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    background: #00011b;
+    clip-path: polygon(9% 0, 91% 0, 78% 100%, 22% 100%);
+    color: #fff;
+  }
+  .wireframe-tab span {
+    position: relative;
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .wireframe-bottom-nav {
+    position: absolute;
+    right: 14px;
+    bottom: 15px;
+    left: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: 62px;
+    align-items: center;
+    background: #fff;
+    clip-path: polygon(7% 0, 92% 0, 100% 100%, 0 100%);
+    color: #00011b;
+  }
+  .wireframe-bottom-nav::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    background: #00011b;
+    clip-path: polygon(7% 0, 92% 0, 100% 100%, 0 100%);
+    z-index: 0;
+  }
+  .wireframe-bottom-nav a {
+    position: relative;
+    z-index: 1;
+  }
   .glass {
     background: rgba(255, 255, 255, 0.055);
     border: 1px solid rgba(255, 255, 255, 0.11);
