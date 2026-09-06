@@ -5,11 +5,26 @@ dist
 tmp
 out-tsc
 *.tsbuildinfo
+.tsbuildinfo
 .expo
 .expo-shared
 
 # dependencies
 node_modules
+
+# environment variables & secrets
+.env
+.env.*
+!.env.example
+*.env
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
 # IDEs and editors
 /.idea
@@ -41,8 +56,20 @@ testem.log
 .DS_Store
 Thumbs.db
 
-.cursor/rules/nx-rules.mdc
-.github/instructions/nx.instructions.md
+# Android build outputs & local config
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.cxx/
+*.apk
+*.aab
+
+# Temporary test & runtime folders
+.tmp-test/
+.tempmediaStorage/
+.conversation/
+.agents/
 
 # Replit
 .cache/
