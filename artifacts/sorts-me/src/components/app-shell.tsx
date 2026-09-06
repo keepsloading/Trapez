@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </svg>
           <span>{pageTitle}</span>
         </div>
-        <div className="wireframe-scroll min-h-0 flex-1 overflow-y-auto px-5 pb-24 pt-11 sm:px-8">
+        <div className="wireframe-scroll min-h-0 flex-1 overflow-y-auto px-5 pb-32 pt-11 sm:px-8">
           <div className="reveal">{children}</div>
         </div>
         <nav aria-label="Main navigation" className="wireframe-bottom-nav">

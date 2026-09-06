@@ -197,6 +197,29 @@
     background: rgba(255, 255, 255, 0.24);
     background-clip: padding-box;
   }
+  .spending-disc {
+    transition: transform 220ms ease, filter 220ms ease;
+  }
+  .spending-disc-active {
+    transform: scale(1.025);
+    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.12));
+  }
+  .spending-disc:focus-visible {
+    outline: 1px solid rgba(255, 255, 255, 0.45);
+    outline-offset: 7px;
+  }
+  .disc-detail {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateY(-3px);
+    transition: max-height 180ms ease, opacity 180ms ease, transform 180ms ease;
+  }
+  .disc-detail-visible {
+    max-height: 20px;
+    opacity: 1;
+    transform: translateY(0);
+  }
   .glass {
     background: rgba(255, 255, 255, 0.055);
     border: 1px solid rgba(255, 255, 255, 0.11);
