@@ -1,0 +1,1 @@
+- [Wireframe fidelity](sorts-me-wireframe.md) — Keep Home tightly aligned to the supplied notebook wireframes; only History may add explicitly approved utility controls.
