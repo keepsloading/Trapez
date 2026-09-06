@@ -13,7 +13,6 @@ import {
 import { AppShell } from '@/components/app-shell';
 import Home from '@/pages/home';
 import History from '@/pages/history';
-import Settings from '@/pages/settings';
 
 const queryClient = new QueryClient();
 
@@ -26,7 +25,6 @@ function Router() {
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/history" component={History} />
-          <Route path="/settings" component={Settings} />
           <Route component={NotFound} />
         </Switch>
       </AppShell>

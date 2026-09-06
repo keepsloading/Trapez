@@ -28,22 +28,13 @@ export default function Home() {
 
       <section className="reveal relative mt-5" aria-labelledby="spending-heading">
         <div className="relative mx-auto flex max-w-[390px] items-center justify-center">
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 text-left">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/42">Still there</p>
-            <p className="mt-1 text-sm font-semibold">{formatMoney(remaining, hidden)}</p>
-          </div>
-          <div className="absolute right-0 top-1/2 -translate-y-1/2 text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/42">Spent</p>
-            <p className="mt-1 text-sm font-semibold">{formatMoney(spent, hidden)}</p>
-          </div>
           <div className="relative size-[258px] sm:size-[290px]">
             <svg viewBox="0 0 260 260" className="size-full -rotate-90" aria-hidden="true">
               <circle cx="130" cy="130" r="112" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="13" />
               <circle cx="130" cy="130" r="112" fill="none" stroke="white" strokeWidth="13" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={dashOffset} className="transition-[stroke-dashoffset] duration-700 ease-out" />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <p id="spending-heading" className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/42">Today</p>
-              <p className="mt-2 text-3xl font-semibold tracking-[-0.07em]">{formatMoney(remaining, hidden)}</p>
+              <p id="spending-heading" className="text-3xl font-semibold tracking-[-0.07em]">{formatMoney(remaining, hidden)}</p>
               <button type="button" onClick={() => setHidden((value) => !value)} className="pressable mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/58 hover:text-white" aria-label={hidden ? 'Show amounts' : 'Hide amounts'} data-testid="button-toggle-balance">
                 {hidden ? <Eye size={13} /> : <EyeOff size={13} />} {hidden ? 'Show' : 'Hide'}
               </button>

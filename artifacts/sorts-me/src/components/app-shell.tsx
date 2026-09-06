@@ -1,24 +1,26 @@
-import { History, House, Settings2 } from 'lucide-react';
+import { History, House } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import type { ReactNode } from 'react';
 
 const navItems = [
   { href: '/', label: 'Home', icon: House },
   { href: '/history', label: 'History', icon: History },
-  { href: '/settings', label: 'Settings', icon: Settings2 },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-  const pageTitle = location === '/history' ? 'History' : location === '/settings' ? 'Settings' : 'Home';
+  const pageTitle = location === '/history' ? 'History' : 'Home';
 
   return (
     <div className="min-h-[100dvh] bg-[#00011B] text-white">
-      <main className="wireframe-page relative mx-auto min-h-[100dvh] w-full max-w-[470px] border-x border-white/10 bg-[#00011B] pb-28">
+      <main className="wireframe-page relative mx-auto flex h-[100dvh] max-h-[100dvh] w-full max-w-[470px] flex-col overflow-hidden border-x border-white/10 bg-[#00011B]">
         <div className="wireframe-tab">
+          <svg viewBox="0 0 138 42" aria-hidden="true">
+            <polygon points="10,1 128,1 113,41 25,41" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
+          </svg>
           <span>{pageTitle}</span>
         </div>
-        <div className="px-5 pb-8 pt-11 sm:px-8">
+        <div className="wireframe-scroll min-h-0 flex-1 overflow-y-auto px-5 pb-24 pt-11 sm:px-8">
           <div className="reveal">{children}</div>
         </div>
         <nav aria-label="Main navigation" className="wireframe-bottom-nav">
