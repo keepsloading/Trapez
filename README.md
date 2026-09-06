@@ -1,7 +1,7 @@
 # Sorts Me
 
 [![CI](https://github.com/keepsloading/SortsMe/actions/workflows/ci.yml/badge.svg)](https://github.com/keepsloading/SortsMe/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Web-00011B.svg)](android/)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25%20On--Device%20(Zero%20Telemetry)-success.svg)](#privacy--security-guarantees)
 
@@ -87,7 +87,7 @@ SortsMe/
 │   └── package.json
 ├── icons/                     # Brand vectors and icon components
 ├── DESIGN.md                  # Design system specification and trapezium conventions
-├── LICENSE                    # MIT License
+├── LICENSE                    # Apache 2.0 License
 └── README.md
 ```
 
@@ -136,4 +136,4 @@ The APK will be generated at `android/app/build/outputs/apk/debug/app-debug.apk`
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [Apache 2.0 License](LICENSE).
