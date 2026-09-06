@@ -14,21 +14,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
-          cache-dependency-path: 'artifacts/sorts-me/package.json'
+          cache: 'pnpm'
 
       - name: Install Dependencies
-        working-directory: artifacts/sorts-me
-        run: npm ci || npm install
+        run: pnpm install --no-frozen-lockfile
 
       - name: Run Engine Unit Tests
-        working-directory: artifacts/sorts-me
-        run: npm test
+        run: pnpm --filter @workspace/sorts-me test
 
       - name: Build Web Application
-        working-directory: artifacts/sorts-me
-        run: npm run build
+        run: pnpm --filter @workspace/sorts-me build
