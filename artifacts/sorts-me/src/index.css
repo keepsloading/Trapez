@@ -141,20 +141,8 @@
     height: 42px;
     margin: 0 auto;
     place-items: center;
-    background: #00011b;
+    background-color: #00011b;
     color: #fff;
-  }
-  .wireframe-tab::after {
-    content: '';
-    position: absolute;
-    bottom: -5px;
-    left: 50%;
-    width: 8px;
-    height: 8px;
-    border-right: 1px solid rgba(255, 255, 255, 0.22);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-    background: #00011b;
-    transform: translateX(-50%) rotate(45deg);
   }
   .wireframe-tab svg {
     position: absolute;
@@ -168,40 +156,89 @@
     font-size: 14px;
     font-weight: 600;
   }
+  .trapezium-action,
+  .trapezium-info {
+    position: relative;
+    border: 0;
+    border-radius: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='8,0.5 92,0.5 99.5,99.5 0.5,99.5' fill='none' stroke='white' stroke-opacity='.25' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  }
+  .trapezium-info {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='0.5,0.5 99.5,0.5 92,99.5 8,99.5' fill='none' stroke='white' stroke-opacity='.25' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
+  }
+  .trapezium-frame {
+    position: relative;
+    border-radius: 0;
+    border: 0;
+    overflow: visible;
+    background-image: none;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+  .trapezium-frame::after {
+    position: absolute;
+    z-index: 10;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='8,0.5 92,0.5 99.5,99.5 0.5,99.5' fill='none' stroke='white' stroke-opacity='.25' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    content: '';
+  }
+  .trapezium-info-frame {
+    position: relative;
+    border: 0;
+    border-radius: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='0.5,0.5 99.5,0.5 96,99.5 4,99.5' fill='none' stroke='white' stroke-opacity='.25' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+  .trapezium-action-frame {
+    position: relative;
+    border: 0;
+    border-radius: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='4,0.5 96,0.5 99.5,99.5 0.5,99.5' fill='none' stroke='white' stroke-opacity='.25' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+  .trapezium-info-frame-dashed,
+  .trapezium-info-frame-dotted {
+    position: relative;
+    border: 0;
+    border-radius: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='0.5,0.5 99.5,0.5 96,99.5 4,99.5' fill='none' stroke='white' stroke-opacity='.2' stroke-width='1' stroke-dasharray='1.5,1.5' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+  .trapezium-info-dashed {
+    position: relative;
+    border: 0;
+    border-radius: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='0.5,0.5 99.5,0.5 92,99.5 8,99.5' fill='none' stroke='white' stroke-opacity='.2' stroke-width='1' stroke-dasharray='1.5,1.5' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
+  }
   .wireframe-bottom-nav {
     position: absolute;
     right: 14px;
-    bottom: 15px;
+    bottom: 0;
     left: 14px;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     height: 62px;
     align-items: center;
-    background: rgba(255, 255, 255, 0.2);
-    clip-path: polygon(7% 0, 92% 0, 100% 100%, 0 100%);
+    background-color: #00011b;
     color: #fff;
-  }
-  .wireframe-bottom-nav::after {
-    content: '';
-    position: absolute;
-    inset: 1px;
-    background: #00011b;
-    clip-path: polygon(7% 0, 92% 0, 100% 100%, 0 100%);
-    z-index: 0;
+    z-index: 20;
   }
   .wireframe-bottom-nav a {
     position: relative;
     z-index: 1;
-  }
-  .wireframe-nav-caret {
-    position: absolute;
-    bottom: 2px;
-    left: 50%;
-    width: 10px;
-    height: 5px;
-    border-left: 1px solid rgba(255, 255, 255, 0.62);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.62);
-    transform: translateX(-50%) rotate(-45deg);
   }
   .wireframe-scroll {
     scrollbar-gutter: stable;
@@ -209,16 +246,32 @@
     scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
   }
   .wireframe-scroll::-webkit-scrollbar {
-    width: 8px;
+    width: 4px;
+    height: 4px;
   }
   .wireframe-scroll::-webkit-scrollbar-track {
     background: transparent;
   }
   .wireframe-scroll::-webkit-scrollbar-thumb {
-    border: 3px solid transparent;
+    border: 0;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.24);
     background-clip: padding-box;
+  }
+  .slim-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
+  }
+  .slim-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .slim-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .slim-scrollbar::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.24);
   }
   .glass {
     background: rgba(255, 255, 255, 0.055);
