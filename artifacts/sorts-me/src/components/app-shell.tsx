@@ -36,6 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <Icon size={20} strokeWidth={active ? 1.8 : 1.4} />
                 <span>{label}</span>
+                {active && <span className="wireframe-nav-caret" aria-hidden="true" />}
               </Link>
             );
           })}

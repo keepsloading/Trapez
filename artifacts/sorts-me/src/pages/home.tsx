@@ -11,7 +11,8 @@ export default function Home() {
   const remaining = Math.max(budget - spent, 0);
   const progress = Math.min(spent / budget, 1);
   const circumference = 2 * Math.PI * 112;
-  const dashOffset = circumference * (1 - progress);
+  const spentLength = circumference * progress;
+  const remainingLength = circumference - spentLength;
   const label = dayOffset === 0 ? 'Today' : 'Yesterday';
 
   return (
@@ -30,12 +31,16 @@ export default function Home() {
         <div className="relative mx-auto flex max-w-[390px] items-center justify-center">
           <div className="relative size-[258px] sm:size-[290px]">
             <svg viewBox="0 0 260 260" className="size-full -rotate-90" aria-hidden="true">
-              <circle cx="130" cy="130" r="112" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="13" />
-              <circle cx="130" cy="130" r="112" fill="none" stroke="white" strokeWidth="13" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={dashOffset} className="transition-[stroke-dashoffset] duration-700 ease-out" />
+              <circle cx="130" cy="130" r="118" fill="none" stroke="#5F678D" strokeWidth="4" />
+              <circle cx="130" cy="130" r="112" fill="none" stroke="#A8D9CB" strokeWidth="13" strokeLinecap="round" strokeDasharray={`${remainingLength} ${spentLength}`} strokeDashoffset={-spentLength} className="transition-[stroke-dasharray,stroke-dashoffset] duration-700 ease-out" />
+              <circle cx="130" cy="130" r="112" fill="none" stroke="#FFFFFF" strokeWidth="13" strokeLinecap="round" strokeDasharray={`${spentLength} ${remainingLength}`} className="transition-[stroke-dasharray] duration-700 ease-out" />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <p id="spending-heading" className="text-xs text-white/55">Total</p>
-              <p className="mt-2 text-3xl font-semibold tracking-[-0.07em]">{formatMoney(budget, hidden)}</p>
+              <p id="spending-heading" className="inline-flex items-center gap-1.5 text-xs text-white/60">
+                <span className="size-1.5 rounded-full bg-white" aria-hidden="true" />
+                Spent today
+              </p>
+              <p className="mt-2 text-3xl font-semibold tracking-[-0.07em]">{formatMoney(spent, hidden)}</p>
               <button type="button" onClick={(event) => { event.stopPropagation(); setHidden((value) => !value); }} className="pressable mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/58 hover:text-white" aria-label={hidden ? 'Show amounts' : 'Hide amounts'} data-testid="button-toggle-balance">
                 {hidden ? <Eye size={13} /> : <EyeOff size={13} />} {hidden ? 'Show' : 'Hide'}
               </button>
@@ -48,11 +53,17 @@ export default function Home() {
         </div>
         <div className="mx-auto mt-6 grid max-w-[330px] grid-cols-2 border-y border-white/12 py-3 text-xs">
           <div className="border-r border-white/10 pr-4">
-            <p className="text-white/42">Spent today</p>
-            <p className="mt-1 font-semibold text-white">{formatMoney(spent, hidden)}</p>
+            <p className="inline-flex items-center gap-1.5 text-white/52">
+              <span className="size-1.5 rounded-full bg-[#5F678D]" aria-hidden="true" />
+              Total
+            </p>
+            <p className="mt-1 font-semibold text-white">{formatMoney(budget, hidden)}</p>
           </div>
           <div className="pl-4">
-            <p className="text-white/42">Remaining</p>
+            <p className="inline-flex items-center gap-1.5 text-white/52">
+              <span className="size-1.5 rounded-full bg-[#A8D9CB]" aria-hidden="true" />
+              Remaining
+            </p>
             <p className="mt-1 font-semibold text-white">{formatMoney(remaining, hidden)}</p>
           </div>
         </div>
