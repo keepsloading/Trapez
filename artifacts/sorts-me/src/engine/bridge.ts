@@ -18,6 +18,8 @@ export interface ISortsMeBridge {
   recategorizeTransaction(id: string, newCategory: string, applyToMerchant?: boolean): Promise<void>;
   isNotificationPermissionGranted(): Promise<boolean>;
   requestNotificationPermission(): Promise<void>;
+  isDndPermissionGranted(): Promise<boolean>;
+  requestDndPermission(): Promise<void>;
   ingestNotification(raw: RawNotification): Promise<{ transaction: Transaction | null; isDuplicate: boolean }>;
 }
 
@@ -35,6 +37,8 @@ declare global {
       recategorize(id: string, newCategory: string, applyToMerchant: boolean): void;
       isNotificationPermissionGranted(): boolean;
       requestNotificationPermission(): void;
+      isDndPermissionGranted?(): boolean;
+      requestDndPermission?(): void;
       ingestNotification(jsonRaw: string): string; // JSON
       shareExport(content: string, filename: string, mimeType: string): void;
     };
@@ -152,6 +156,30 @@ class SortsMeBridgeImpl implements ISortsMeBridge {
     }
     // Web fallback: simulate grant
     await localDb.updateSettings({ notificationPermissionGranted: true });
+  }
+
+  async isDndPermissionGranted(): Promise<boolean> {
+    if (this.isNative() && typeof window.AndroidSortsMe?.isDndPermissionGranted === 'function') {
+      try {
+        return window.AndroidSortsMe.isDndPermissionGranted();
+      } catch {
+        return false;
+      }
+    }
+    const settings = await localDb.getSettings();
+    return Boolean(settings.dndPermissionGranted);
+  }
+
+  async requestDndPermission(): Promise<void> {
+    if (this.isNative() && typeof window.AndroidSortsMe?.requestDndPermission === 'function') {
+      try {
+        window.AndroidSortsMe.requestDndPermission();
+        return;
+      } catch (e) {
+        console.error('Failed to launch DND permission intent:', e);
+      }
+    }
+    await localDb.updateSettings({ dndPermissionGranted: true });
   }
 
   async ingestNotification(raw: RawNotification): Promise<{ transaction: Transaction | null; isDuplicate: boolean }> {

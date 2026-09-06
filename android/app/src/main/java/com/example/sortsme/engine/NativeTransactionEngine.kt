@@ -50,10 +50,14 @@ object NativeTransactionEngine {
 
         val db = SortsMeDbHelper.getInstance(context)
 
-        // 1. Content Hash Idempotency
-        val contentHash = sha256("$packageName|$notificationKey|$combined|$postedTime")
+        // 1. Content Hash & Notification Key Idempotency (detect recurring/repeated alerts)
+        val cleanText = combined.lowercase().replace("\\s+".toRegex(), " ")
+        val contentHash = sha256("$packageName|$cleanText")
         if (db.hasRawNotificationWithHash(contentHash)) {
-            return false // Duplicate notification event ignored
+            return false // Exact recurring notification ignored
+        }
+        if (notificationKey.isNotBlank() && db.hasRawNotificationWithKey(notificationKey)) {
+            return false // Recurring update to same notification key ignored
         }
 
         val rawId = "raw_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}"
@@ -78,12 +82,13 @@ object NativeTransactionEngine {
             return false
         }
 
-        // 3. Deduplication Check (UPI Reference ID within 24h or fuzzy 15-min window)
+        // 3. Deduplication Check (UPI Reference ID within 48h, exact merchant within 3h, or fuzzy 45-min window)
         val refId = if (candidate.has("referenceId") && !candidate.isNull("referenceId")) candidate.getString("referenceId") else null
         val existingDuplicate = db.findDuplicateTransaction(
             referenceId = refId,
             amount = candidate.getLong("amount"),
             direction = candidate.getString("direction"),
+            merchant = candidate.optString("merchant", null),
             timestamp = candidate.getLong("timestamp")
         )
 
@@ -197,10 +202,29 @@ object NativeTransactionEngine {
             else -> defaultCurrency
         }
 
+        val lowerPkg = packageName.lowercase()
+        val isUpiDetected = lowerPkg.contains("nbu.paisa") ||
+                lowerPkg.contains("phonepe") ||
+                lowerPkg.contains("paytm") ||
+                lowerPkg.contains("bhim") ||
+                lowerPkg.contains("npci.upiapp") ||
+                lowerPkg.contains("dreamplug") ||
+                lowerPkg.contains("jupiter") ||
+                lowerPkg.contains("epifi") ||
+                lowerPkg.contains("mobikwik") ||
+                lowerPkg.contains("freecharge") ||
+                lowerPkg.contains("sbi.upi") ||
+                lowerPkg.contains("upi") ||
+                (refId != null && refId.length == 12) ||
+                Pattern.compile("\\b(?:upi|vpa|bhim|gpay|phonepe|paytm)\\b", Pattern.CASE_INSENSITIVE).matcher(text).find() ||
+                Pattern.compile("@[a-zA-Z0-9._-]+").matcher(text).find() ||
+                Pattern.compile("(?:via|using|through|towards|to|info:?)\\s*upi", Pattern.CASE_INSENSITIVE).matcher(text).find() ||
+                Pattern.compile("upi\\s*(?:ref|rrn|txn|id|#)", Pattern.CASE_INSENSITIVE).matcher(text).find()
+
         val paymentMethod = when {
-            packageName.contains("nbu.paisa", true) || packageName.contains("phonepe", true) || Pattern.compile("upi|vpa|@okhdfc|@icici|@ybl", Pattern.CASE_INSENSITIVE).matcher(text).find() -> "upi"
+            isUpiDetected -> "upi"
             isAtm -> "atm"
-            Pattern.compile("credit card|debit card|card ending|visa|mastercard|amex|rupay", Pattern.CASE_INSENSITIVE).matcher(text).find() -> "card"
+            Pattern.compile("credit card|debit card|card ending|visa|mastercard|amex|rupay|card\\s*(?:no\\.?)?\\s*[*xX-]*\\d{4}", Pattern.CASE_INSENSITIVE).matcher(text).find() -> "card"
             Pattern.compile("netbanking|net banking|neft|rtgs|imps", Pattern.CASE_INSENSITIVE).matcher(text).find() -> "netbanking"
             Pattern.compile("wallet|apple cash", Pattern.CASE_INSENSITIVE).matcher(text).find() -> "wallet"
             else -> "other"

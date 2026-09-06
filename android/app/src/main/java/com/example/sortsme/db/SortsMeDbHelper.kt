@@ -66,6 +66,7 @@ class SortsMeDbHelper private constructor(context: Context) :
                 account_hint TEXT,
                 confidence TEXT NOT NULL,
                 status TEXT NOT NULL DEFAULT 'confirmed',
+                payment_method TEXT DEFAULT 'other',
                 raw_notification_id TEXT,
                 created_at INTEGER NOT NULL,
                 updated_at INTEGER NOT NULL,
@@ -78,6 +79,7 @@ class SortsMeDbHelper private constructor(context: Context) :
         db.execSQL("CREATE INDEX idx_txn_reference ON transactions(reference_id)")
         db.execSQL("CREATE INDEX idx_txn_category ON transactions(category)")
         db.execSQL("CREATE INDEX idx_txn_type ON transactions(type)")
+        db.execSQL("CREATE INDEX idx_txn_pm ON transactions(payment_method)")
 
         // 3. User Settings table
         db.execSQL(
@@ -123,12 +125,33 @@ class SortsMeDbHelper private constructor(context: Context) :
         // Schema migrations for future releases
     }
 
+    override fun onOpen(db: SQLiteDatabase) {
+        super.onOpen(db)
+        try {
+            db.execSQL("ALTER TABLE transactions ADD COLUMN payment_method TEXT DEFAULT 'other'")
+        } catch (e: Exception) {
+            // Column already exists
+        }
+    }
+
     // ------------------------------------------------------------------------
     // Raw Notifications Operations
     // ------------------------------------------------------------------------
     @Synchronized
     fun hasRawNotificationWithHash(hash: String): Boolean {
         readableDatabase.rawQuery("SELECT 1 FROM raw_notifications WHERE content_hash = ? LIMIT 1", arrayOf(hash)).use { cursor ->
+            return cursor.moveToFirst()
+        }
+    }
+
+    @Synchronized
+    fun hasRawNotificationWithKey(key: String, withinMs: Long = 86400000L): Boolean {
+        if (key.isBlank()) return false
+        val cutoff = System.currentTimeMillis() - withinMs
+        readableDatabase.rawQuery(
+            "SELECT 1 FROM raw_notifications WHERE notification_key = ? AND received_time >= ? LIMIT 1",
+            arrayOf(key, cutoff.toString())
+        ).use { cursor ->
             return cursor.moveToFirst()
         }
     }
@@ -170,21 +193,22 @@ class SortsMeDbHelper private constructor(context: Context) :
         referenceId: String?,
         amount: Long,
         direction: String,
+        merchant: String? = null,
         timestamp: Long
     ): JSONObject? {
         val db = readableDatabase
 
-        // 1. Match by Reference ID within 24 hours
+        // 1. Match by Reference ID within 48 hours
         if (!referenceId.isNullOrBlank()) {
-            val twentyFourHoursAgo = timestamp - 86400000L
-            val twentyFourHoursAfter = timestamp + 86400000L
+            val windowAgo = timestamp - 172800000L
+            val windowAfter = timestamp + 172800000L
             db.rawQuery(
                 """
                 SELECT * FROM transactions 
                 WHERE reference_id = ? AND transaction_timestamp BETWEEN ? AND ? 
                 LIMIT 1
                 """.trimIndent(),
-                arrayOf(referenceId, twentyFourHoursAgo.toString(), twentyFourHoursAfter.toString())
+                arrayOf(referenceId, windowAgo.toString(), windowAfter.toString())
             ).use { cursor ->
                 if (cursor.moveToFirst()) {
                     return cursorRowToJson(cursor)
@@ -192,16 +216,34 @@ class SortsMeDbHelper private constructor(context: Context) :
             }
         }
 
-        // 2. Fuzzy Window Match (15 minutes, exact amount in paise, exact direction)
-        val fifteenMinutesAgo = timestamp - 900000L
-        val fifteenMinutesAfter = timestamp + 900000L
+        // 2. Match by exact Merchant and Amount within 3 hours
+        if (!merchant.isNullOrBlank() && merchant != "Payment" && merchant != "Bank Account") {
+            val threeHoursAgo = timestamp - 10800000L
+            val threeHoursAfter = timestamp + 10800000L
+            db.rawQuery(
+                """
+                SELECT * FROM transactions 
+                WHERE amount = ? AND direction = ? AND merchant = ? AND transaction_timestamp BETWEEN ? AND ? 
+                LIMIT 1
+                """.trimIndent(),
+                arrayOf(amount.toString(), direction, merchant, threeHoursAgo.toString(), threeHoursAfter.toString())
+            ).use { cursor ->
+                if (cursor.moveToFirst()) {
+                    return cursorRowToJson(cursor)
+                }
+            }
+        }
+
+        // 3. Fuzzy Window Match (45 minutes, exact amount in paise, exact direction)
+        val windowAgo = timestamp - 2700000L
+        val windowAfter = timestamp + 2700000L
         db.rawQuery(
             """
             SELECT * FROM transactions 
             WHERE amount = ? AND direction = ? AND transaction_timestamp BETWEEN ? AND ? 
             LIMIT 1
             """.trimIndent(),
-            arrayOf(amount.toString(), direction, fifteenMinutesAgo.toString(), fifteenMinutesAfter.toString())
+            arrayOf(amount.toString(), direction, windowAgo.toString(), windowAfter.toString())
         ).use { cursor ->
             if (cursor.moveToFirst()) {
                 return cursorRowToJson(cursor)
@@ -230,6 +272,7 @@ class SortsMeDbHelper private constructor(context: Context) :
             put("account_hint", if (txn.has("accountHint") && !txn.isNull("accountHint")) txn.getString("accountHint") else null as String?)
             put("confidence", txn.optString("confidence", "high"))
             put("status", txn.optString("status", "confirmed"))
+            put("payment_method", txn.optString("paymentMethod", "other"))
             put("raw_notification_id", if (txn.has("rawNotificationId") && !txn.isNull("rawNotificationId")) txn.getString("rawNotificationId") else null as String?)
             put("created_at", txn.optLong("createdAt", System.currentTimeMillis()))
             put("updated_at", System.currentTimeMillis())
@@ -345,11 +388,64 @@ class SortsMeDbHelper private constructor(context: Context) :
             put("accountHint", cursor.getString(cursor.getColumnIndexOrThrow("account_hint")))
             put("confidence", cursor.getString(cursor.getColumnIndexOrThrow("confidence")))
             put("status", cursor.getString(cursor.getColumnIndexOrThrow("status")))
+
+            val pmCol = cursor.getColumnIndex("payment_method")
+            val rawMethod = if (pmCol >= 0 && !cursor.isNull(pmCol)) cursor.getString(pmCol) else null
+            val sourceVal = cursor.getString(cursor.getColumnIndexOrThrow("source"))
+            val notesCol = cursor.getColumnIndex("notes")
+            val notesVal = if (notesCol >= 0 && !cursor.isNull(notesCol)) cursor.getString(notesCol) else ""
+            val refCol = cursor.getColumnIndex("reference_id")
+            val refVal = if (refCol >= 0 && !cursor.isNull(refCol)) cursor.getString(refCol) else ""
+            val acctCol = cursor.getColumnIndex("account_hint")
+            val acctVal = if (acctCol >= 0 && !cursor.isNull(acctCol)) cursor.getString(acctCol) else ""
+
+            val effectiveMethod = if (!rawMethod.isNullOrBlank() && rawMethod != "other") {
+                rawMethod
+            } else {
+                inferPaymentMethod(sourceVal, notesVal, refVal, acctVal)
+            }
+            put("paymentMethod", effectiveMethod)
+
             put("rawNotificationId", cursor.getString(cursor.getColumnIndexOrThrow("raw_notification_id")))
             put("createdAt", cursor.getLong(cursor.getColumnIndexOrThrow("created_at")))
             put("updatedAt", cursor.getLong(cursor.getColumnIndexOrThrow("updated_at")))
             put("isRecurring", cursor.getInt(cursor.getColumnIndexOrThrow("is_recurring")) == 1)
             put("notes", cursor.getString(cursor.getColumnIndexOrThrow("notes")))
+        }
+    }
+
+    private fun inferPaymentMethod(source: String, notes: String, refId: String, accountHint: String): String {
+        val lowerSource = source.lowercase()
+        val lowerNotes = notes.lowercase()
+        val lowerRef = refId.lowercase()
+        val lowerAcct = accountHint.lowercase()
+        val combined = "$lowerSource $lowerNotes $lowerRef $lowerAcct"
+
+        return when {
+            combined.contains("upi") ||
+            combined.contains("vpa") ||
+            combined.contains("google pay") ||
+            combined.contains("phonepe") ||
+            combined.contains("paytm") ||
+            combined.contains("bhim") ||
+            combined.contains("cred") ||
+            combined.contains("@ok") ||
+            combined.contains("@icici") ||
+            combined.contains("@ybl") ||
+            combined.contains("@ibl") ||
+            combined.contains("@axis") ||
+            java.util.regex.Pattern.compile("@[a-zA-Z0-9._-]+").matcher(combined).find() ||
+            java.util.regex.Pattern.compile("\\b\\d{12}\\b").matcher(combined).find() -> "upi"
+
+            combined.contains("card") ||
+            combined.contains("visa") ||
+            combined.contains("mastercard") ||
+            combined.contains("rupay") ||
+            combined.contains("amex") -> "card"
+
+            combined.contains("atm") -> "atm"
+            combined.contains("netbanking") || combined.contains("neft") || combined.contains("rtgs") || combined.contains("imps") -> "netbanking"
+            else -> "other"
         }
     }
 }

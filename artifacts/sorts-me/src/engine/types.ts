@@ -82,6 +82,7 @@ export interface UserSettings {
   countryCode?: string;
   lastKnownCountry?: string;
   notificationPermissionGranted: boolean;
+  dndPermissionGranted?: boolean;
 }
 
 export interface CategoryRule {

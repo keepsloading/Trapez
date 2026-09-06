@@ -53,19 +53,25 @@ export function extractPaymentMethod(text: string, packageName: string = ''): Pa
   const lowerText = text.toLowerCase();
   const lowerPkg = packageName.toLowerCase();
 
-  // 1. UPI detection (apps, handles, standard tags)
+  // 1. UPI detection (apps, handles, standard tags, 12-digit RRN)
   if (
     lowerPkg.includes('nbu.paisa') ||
     lowerPkg.includes('phonepe') ||
+    lowerPkg.includes('paytm') ||
     lowerPkg.includes('bhim') ||
-    lowerText.includes('upi') ||
-    lowerText.includes('vpa') ||
-    lowerText.includes('gpay') ||
-    lowerText.includes('phonepe') ||
-    lowerText.includes('paytm upi') ||
-    lowerText.includes('bhim') ||
-    /@(?:okhdfcbank|okaxis|okicici|oksbi|ybl|ibl|axl|paytm|apl|barodampay)\b/i.test(lowerText) ||
-    /upi\s*(?:ref|rrn|txn|id)/i.test(lowerText)
+    lowerPkg.includes('npci.upiapp') ||
+    lowerPkg.includes('dreamplug') ||
+    lowerPkg.includes('jupiter') ||
+    lowerPkg.includes('epifi') ||
+    lowerPkg.includes('mobikwik') ||
+    lowerPkg.includes('freecharge') ||
+    lowerPkg.includes('sbi.upi') ||
+    lowerPkg.includes('upi') ||
+    /\b(?:upi|vpa|bhim|gpay|phonepe|paytm)\b/i.test(lowerText) ||
+    /@[a-zA-Z0-9._-]+/.test(lowerText) ||
+    /(?:via|using|through|towards|to|info:?)\s*upi/i.test(lowerText) ||
+    /upi\s*(?:ref|rrn|txn|id|#)/i.test(lowerText) ||
+    /\b\d{12}\b/.test(lowerText)
   ) {
     return 'upi';
   }

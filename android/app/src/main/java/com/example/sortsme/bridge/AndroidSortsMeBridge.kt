@@ -169,6 +169,23 @@ class AndroidSortsMeBridge(private val activity: Activity) {
     }
 
     @JavascriptInterface
+    fun isDndPermissionGranted(): Boolean {
+        val nm = activity.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
+        return nm?.isNotificationPolicyAccessGranted ?: false
+    }
+
+    @JavascriptInterface
+    fun requestDndPermission() {
+        try {
+            val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            activity.startActivity(intent)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    @JavascriptInterface
     fun ingestNotification(jsonRaw: String): String {
         val raw = JSONObject(jsonRaw)
         val ingested = NativeTransactionEngine.processNotification(
