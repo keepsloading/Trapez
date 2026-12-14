@@ -12,7 +12,7 @@ object NativeTransactionEngine {
 
     /**
      * Ingests a raw notification from the Android NotificationListenerService.
-     * Works when Sorts Me app is in foreground, background, or closed.
+     * Works when Trapez is in the foreground, background, or closed.
      */
     fun ingestStatusBarNotification(sbn: StatusBarNotification, context: Context): Boolean {
         val extras = sbn.notification.extras

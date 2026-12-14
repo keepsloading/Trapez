@@ -45,7 +45,7 @@
     filter="url(#sm-glow)"
   />
 
-  <!-- "Sorts Me" Transaction Layers (Sorted Funnel) -->
+  <!-- Trapez budget gauge -->
   <!-- Layer 1 (Top / Primary Transaction) -->
   <rect x="176" y="208" width="160" height="18" rx="9" fill="#FFFFFF"/>
 

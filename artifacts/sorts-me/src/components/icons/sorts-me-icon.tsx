@@ -56,7 +56,7 @@ export function SortsMeIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
         filter="url(#sm-glow)"
       />
 
-      {/* "Sorts Me" Transaction Layers (Sorted Funnel) */}
+      {/* Trapez budget gauge */}
       <rect x="176" y="208" width="160" height="18" rx="9" fill="#FFFFFF" />
       <rect x="196" y="254" width="120" height="18" rx="9" fill="rgba(255,255,255,0.75)" />
       <rect x="216" y="300" width="80" height="18" rx="9" fill="rgba(255,255,255,0.45)" />

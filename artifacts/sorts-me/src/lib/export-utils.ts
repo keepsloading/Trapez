@@ -36,8 +36,7 @@ const escapeXml = (value: string | number): string => {
 };
 
 /**
- * Generates a clean, beautifully formatted CSV file with UTF-8 BOM,
- * an executive summary block, and properly escaped tabular data.
+ * Generate a UTF-8 CSV with an executive summary and escaped table values.
  */
 export function generateCsv(entries: ExportItem[], summary: ExportSummary, currencySymbol = '₹'): string {
   const todayStr = new Intl.DateTimeFormat('en-US', {
@@ -46,7 +45,7 @@ export function generateCsv(entries: ExportItem[], summary: ExportSummary, curre
   }).format(new Date());
 
   const lines: string[] = [
-    '\uFEFF"SORTS-ME SPENDING & INCOME REPORT"',
+    '\uFEFF"TRAPEZ SPENDING & INCOME REPORT"',
     `"Generated on","${todayStr}"`,
     `"Scope / Filter","${summary.filterLabel}"`,
     `"Transaction Count","${entries.length}"`,
@@ -146,8 +145,8 @@ export function generateExcelXml(entries: ExportItem[], summary: ExportSummary, 
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
  xmlns:html="http://www.w3.org/TR/REC-html40">
  <DocumentProperties xmlns="urn:schemas-microsoft-com:office:office">
-  <Title>Sorts-Me Spending &amp; Income Report</Title>
-  <Author>Sorts-Me</Author>
+  <Title>Trapez Spending &amp; Income Report</Title>
+  <Author>Trapez</Author>
   <Created>${new Date().toISOString()}</Created>
  </DocumentProperties>
  <Styles>
@@ -256,7 +255,7 @@ export function generateExcelXml(entries: ExportItem[], summary: ExportSummary, 
    </Borders>
   </Style>
  </Styles>
- <Worksheet ss:Name="Sorts-Me Report">
+ <Worksheet ss:Name="Trapez Report">
   <Table>
    <Column ss:Width="90"/>
    <Column ss:Width="75"/>
@@ -268,7 +267,7 @@ export function generateExcelXml(entries: ExportItem[], summary: ExportSummary, 
 
    <!-- Report Title -->
    <Row ss:Height="30">
-    <Cell ss:MergeAcross="6" ss:StyleID="ReportTitle"><Data ss:Type="String">SORTS-ME FINANCIAL REPORT</Data></Cell>
+    <Cell ss:MergeAcross="6" ss:StyleID="ReportTitle"><Data ss:Type="String">TRAPEZ FINANCIAL REPORT</Data></Cell>
    </Row>
    <Row ss:Height="18">
     <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Generated:</Data></Cell>

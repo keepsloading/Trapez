@@ -289,7 +289,7 @@ test('Export Utilities - CSV & Excel XML Generation', () => {
   };
 
   const csv = generateCsv(sampleItems, summary, '₹');
-  assert.ok(csv.startsWith('\uFEFF"SORTS-ME SPENDING & INCOME REPORT"'));
+  assert.ok(csv.startsWith('\uFEFF"TRAPEZ SPENDING & INCOME REPORT"'));
   assert.ok(csv.includes('"Total Expenses","-₹48.20"'));
   assert.ok(csv.includes('"Total Income","+₹320.00"'));
   assert.ok(csv.includes('Whole Foods Market'));

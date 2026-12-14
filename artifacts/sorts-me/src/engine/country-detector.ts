@@ -80,7 +80,7 @@ export function detectLocalCountry(): CountryInfo {
     console.warn('Could not detect local country:', err);
   }
 
-  // Fallback to India for Sorts Me default
+  // Fallback to India for Trapez's default region
   return COUNTRY_DATA.IN;
 }
 

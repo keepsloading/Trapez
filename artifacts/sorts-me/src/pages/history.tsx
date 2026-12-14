@@ -185,7 +185,7 @@ export default function History() {
     };
 
     const excelData = generateExcelXml(exportItems, summary, currencySymbol);
-    downloadFile(excelData, 'sorts-me-history.xls', 'application/vnd.ms-excel');
+    downloadFile(excelData, 'trapez-history.xls', 'application/vnd.ms-excel');
 
     setExported(true);
     window.setTimeout(() => setExported(false), 2500);

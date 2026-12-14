@@ -30,7 +30,7 @@
         <!-- Android NotificationListenerService for background expense tracking -->
         <service
             android:name=".SortsMeNotificationListener"
-            android:label="Sorts Me Notification Listener"
+            android:label="Trapez Notification Listener"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
             <intent-filter>
