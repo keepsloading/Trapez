@@ -1,29 +1,29 @@
 # Trapez
 
-A shape-based interface design system, shown through an expense-tracker concept.
+An interface design system built on shapes, shown with an expense-tracker concept.
 
-![A slideshow of the Trapez home, history, and edit screens](https://raw.githubusercontent.com/keepsloading/Trapez/main/assets/demo/trapez-slideshow.gif)
+![A slideshow of the Trapez home, history, and edit screens](assets/demo/trapez-slideshow.gif)
 
-**Links:** [Design notes](https://github.com/keepsloading/Trapez/blob/main/DESIGN.md)
+**Links:** [Design notes](DESIGN.md)
 
 ## Overview
 
-Trapez is an interface design concept that uses the direction of a trapezium to separate two kinds of elements: things you read and things you use. The expense tracker is only an example of the idea.
+In Trapez, the direction a trapezium points tells you whether you can read it or interact with it. I used an expense tracker to show how it works.
 
 ## How it works
 
-- **Information narrows downward.** Inverted trapeziums frame content to read, such as the daily budget and balance summary.
-- **Actions open outward.** Upright trapeziums frame controls to use, such as filters, buttons and navigation.
+- Things you read narrow downward. Upside-down trapeziums hold content like the daily budget and balance summary.
+- Things you use widen downward. Upright trapeziums hold controls like filters, buttons and navigation.
 
 ## Features
 
-- **Three screens:** Home, history and edit, all using the same shape language.
-- **Sample data only:** The expense tracker is a visual prototype, not a finished finance product. Please do not use it to track real money.
+- Home, history and edit use the same shapes.
+- The expense tracker is a visual prototype and uses sample data. Please do not use it to track real money.
 
 ## Built with
 
-A visual prototype. The shape conventions and where they appear are written up in [DESIGN.md](https://github.com/keepsloading/Trapez/blob/main/DESIGN.md).
+The shape conventions and where they appear are written up in [DESIGN.md](DESIGN.md).
 
 ## Notes
 
-**License:** [Apache 2.0](https://github.com/keepsloading/Trapez/blob/main/LICENSE)
+**License:** [Apache 2.0](LICENSE). Copyright 2026 Sujay Sudhir (keepsloading).
